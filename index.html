@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario de Adviento para Ti 🎄💗</title>
+  <!-- Fuentes estilo escritura a mano -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  
+  <!-- Conexión con tu archivo CSS -->
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+
+  <!-- Estrellitas de fondo -->
+  <div class="star" style="top: 8%; left: 12%;">☆</div>
+  <div class="star" style="top: 18%; right: 15%; animation-delay: 1s;">✦</div>
+  <div class="star" style="bottom: 14%; left: 18%; animation-delay: 0.5s;">☆</div>
+  <div class="star" style="bottom: 22%; right: 12%; animation-delay: 1.5s;">✧</div>
+  <div class="star" style="top: 50%; left: 6%; animation-delay: 2s;">✦</div>
+
+  <!-- ================= PANTALLA 1: PORTADA DE LA CASITA ================= -->
+  <div id="cover-view">
+    <div class="house-wrapper" onclick="openHouse()">
+      <!-- Etiqueta colgante (se edita abajo en CONFIG) -->
+      <div class="gift-tag" id="tag-text">
+        Para:<br><strong>MI GUAPO HERMOSO</strong>
+      </div>
+
+      <div class="roof"></div>
+      <div class="house-title" id="house-header-title">MI GUAPO HERMOSO</div>
+
+      <div class="house-body">
+        <div class="ribbon-horizontal"></div>
+        <div class="bow">🎀</div>
+      </div>
+    </div>
+
+    <button class="open-btn" onclick="openHouse()">Desatar moño y abrir ✨</button>
+  </div>
+
+  <!-- ================= PANTALLA 2: INTERIOR CON 25 VENTANAS ================= -->
+  <div id="calendar-view">
+    <div class="calendar-header">
+      <h1 id="inside-title">25 Días Esperando Navidad Contigo 💗</h1>
+      <p>Para que este mes te recuerde todo el amor que tengo para ti</p>
+    </div>
+
+    <div class="open-house-container">
+      <div class="windows-grid" id="windows-grid">
+        <!-- Las 25 ventanas se generan automáticamente desde el script de abajo -->
+      </div>
+    </div>
+
+    <button class="back-btn" onclick="closeHouse()">← Volver a cerrar la casita</button>
+  </div>
+
+  <!-- ================= MODAL DONDE SE LEE CADA DÍA ================= -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="letter-card" onclick="event.stopPropagation()">
+      <div class="letter-day-badge" id="modal-day">Día 1 de Diciembre</div>
+      <h2 class="letter-title" id="modal-title">Título del día</h2>
+      <img id="modal-img" class="letter-photo" src="" alt="Recuerdo juntos" />
+      <p class="letter-text" id="modal-text">Mensaje romántico...</p>
+      <div class="coupon-box" id="modal-extra">🎁 Sorpresa del día</div>
+      <div id="modal-songs" class="songs-list"></div>
+      <button class="close-modal-btn" onclick="forceCloseModal()">Guardar en mi corazón ♥</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PERSONALIZACIÓN PRINCIPAL (¡EDITA ESTOS DATOS CON LOS DE USTEDES!)
+    // =========================================================================
+    const CONFIG = {
+      apodoTecho: "Mi guapo hermoso",              // Aparece escrito en el techo de la casita
+      etiquetaPara: "Mi Vida",  // Aparece en la etiquetita colgante
+      tituloInterior: "25 Razones y Días Contigo 🎄",
+      // Cambia a 'true' si quieres bloquear los días futuros para que solo abra
+      // el día real de diciembre. Déjalo en 'false' para abrir cualquiera.
+      bloquearDiasFuturos: true
+    };
+
+    // =========================================================================
+    // 2. LAS 25 IDEAS ROMÁNTICAS PREDETERMINADAS
+    // Edita 'titulo', 'mensaje', 'sorpresa' y pega un link directo en 'foto'.
+    // =========================================================================
+    const DIAS_ADVIENTO = [
+      {
+        dia: 1,
+        deco: "🌱",
+        titulo: "Comienza nuestra cuenta regresiva, TE ADOROOO",
+        mensaje: "Hoy empieza diciembre y mi parte favorita de este año sigue siendo poder pasar tiempo contigo y como hoy es el dia uno quiero que sepas todos los dias que a pesar que pasen malos dias(aveces mas de los que quisieramos) nunca te dejare de amar",
+        sorpresa: "🎟️ Vale por: Un abrazo largo de 2 minutos sin soltarnos hoy.",
+        foto: "fotos/holi.png"
+      },
+      {
+        dia: 2,
+        deco: "🎶",
+        titulo: "Cancion de los dos",
+        mensaje: "Cada vez que escucho esta canción(es) me acuerdo de ti y de nosotros y puedo confesar que aveces cuando estamos mal la escucho y se que todo estara bien con nostros(espero te sirva)",
+        sorpresa: "🎧 Misión de hoy: Escuchar juntos nuestra canción favorita (o nos dedicamos una nueva).",
+        foto: "fotos/dia2.png",
+        canciones: [
+          "https://open.spotify.com/intl-es/track/4yBiZFLXn0n9AUJ5sWO88k?si=5a6b4f155daf46c1",
+          "https://open.spotify.com/intl-es/track/0DudhCXBHYWE8X5GKcnawP?si=efdbaacae0714c57"
+        ]
+      },
+      {
+        dia: 3,
+        deco: "🍫",
+        titulo: "Antojito dulce",
+        mensaje: "La vida contigo es mucho más dulce, pero hoy mereces un gustito extra solo porque sí",
+        sorpresa: "🎟️ Cupón válido por: Tu galletas favs o snack favorito que quieras hoy invitado por mí.",
+        foto: ""
+        
+      },
+      {
+        dia: 4,
+        deco: "🌷",
+        titulo: "Lo que más admiro de ti",
+        mensaje: "Me encanta tu forma de ver la vida y como me ves a mi, tu esfuerzo diario y cómo logras iluminar hasta mis días más grises, se que aun nos seguimos conociendo de nuevo pero aun sigo escapando del mundo contigo, solo tu tienes ese poder",
+        sorpresa: "💌 Te debo 3 cumplidos sinceros hoy",
+        foto: ""
+      },
+      {
+        dia: 5,
+        deco: "📸",
+        titulo: "Mi foto favorita nuestra",
+        mensaje: "Si pudiera congelar un instante en el tiempo, sería exactamente uno como este a tu lado.",
+        sorpresa: "📷 Reto de hoy: Tomarnos una selfie nueva haciendo caras graciosas.",
+        foto: "" // ¡Ideal para poner aquí el link de su foto favorita!
+      },
+      {
+        dia: 6,
+        deco: "🎬",
+        titulo: "Noche de peli y manta",
+        mensaje: "No importa qué película veamos, mi plan perfecto siempre es estar abrazados.",
+        sorpresa: "🎟️ Vale por: Una maratón de pelis navideñas donde TÚ eliges todo.",
+        foto: ""
+      },
+      {
+        dia: 7,
+        deco: "🕯️",
+        titulo: "Noche de velitas / Deseos",
+        mensaje: "Si hoy pidiera un deseo mirando las luces de diciembre, volvería a pedirte a ti una y mil veces.",
+        sorpresa: "✨ Escríbeme un deseo que quieras que cumplamos juntos este mes.",
+        foto: ""
+      },
+      {
+        dia: 8,
+        deco: "💆‍♂️",
+        titulo: "Cero estrés hoy",
+        mensaje: "Sé que a veces los días son pesados, así que hoy me toca consentirte y cuidar de ti.",
+        sorpresa: "🎟️ Cupón válido por: 15 minutos de masajes en la espalda o cabeza.",
+        foto: ""
+      },
+      {
+        dia: 9,
+        deco: "☕",
+        titulo: "Cafecito o chocolatada",
+        mensaje: "Un buen café calienta las manos, pero tus mensajes me calientan el corazón todos los días.",
+        sorpresa: "☕ Invitación oficial a tomar algo calientito y charlar sin mirar el reloj.",
+        foto: ""
+      },
+      {
+        dia: 10,
+        deco: "🌟",
+        titulo: "5 cosas que amo de ti",
+        mensaje: "1. Tu sonrisa.\n2. Cómo me haces reír.\n3. Tu paciencia.\n4. Tus abrazos.\n5. La paz que siento cuando estamos juntos.",
+        sorpresa: "💖 Ahora te toca decirme 1 cosa que te guste de nosotros.",
+        foto: ""
+      },
+      {
+        dia: 11,
+        deco: "🚶‍♂️",
+        titulo: "Caminata bajo las luces",
+        mensaje: "Quiero que salgamos a caminar de la mano, ver las luces de Navidad y hablar de todo y de nada.",
+        sorpresa: "🎟️ Vale por: Un paseo nocturno con parada obligatoria por algo rico.",
+        foto: ""
+      },
+      {
+        dia: 12,
+        deco: "🍳",
+        titulo: "Chef por un día",
+        mensaje: "Dicen que el amor entra por el estómago, así que quiero prepararte algo hecho con todo mi cariño.",
+        sorpresa: "🎟️ Cupón válido por: Un desayuno o cena preparada por mí.",
+        foto: ""
+      },
+      {
+        dia: 13,
+        deco: "🧩",
+        titulo: "Equipo imparable",
+        mensaje: "Gracias por apoyarme, escucharme y hacerme sentir que juntos podemos con cualquier cosa.",
+        sorpresa: "🎲 Reto de hoy: Juguemos una partida de algo (cartas, videojuegos o preguntas).",
+        foto: ""
+      },
+      {
+        dia: 14,
+        deco: "💋",
+        titulo: "Dosis extra de besos",
+        mensaje: "Hoy se celebra el día oficial de no dejarte ir sin llenarte la cara de besitos.",
+        sorpresa: "🎟️ Vale por: 10 besos donde tú quieras cobrarlos.",
+        foto: ""
+      },
+      {
+        dia: 15,
+        deco: "📖",
+        titulo: "Nuestro mejor recuerdo del año",
+        mensaje: "De todos los momentos que vivimos este año, nunca voy a olvidar cuando nos reímos hasta que nos dolió la panza.",
+        sorpresa: "💭 Cuéntame cuál fue tu momento favorito nuestro de este año.",
+        foto: ""
+      },
+      {
+        dia: 16,
+        deco: "🌙",
+        titulo: "Bajo las mismas estrellas",
+        mensaje: "Estemos cerca o un ratito lejos, siempre eres mi último pensamiento antes de dormir.",
+        sorpresa: "📞 Hoy toca llamada o audio largo antes de irnos a dormir.",
+        foto: ""
+      },
+      {
+        dia: 17,
+        deco: "🎨",
+        titulo: "Cita creativa",
+        mensaje: "Hagamos algo diferente juntos: pintar, armar algo, cocinar galletas o sacar fotos aesthetic.",
+        sorpresa: "🎟️ Vale por: Una tarde de cita creativa sin celulares.",
+        foto: ""
+      },
+      {
+        dia: 18,
+        deco: "🧸",
+        titulo: "Cuando me extrañes...",
+        mensaje: "Recuerda que estoy pensando en ti, que te quiero muchísimo y que siempre estoy a un mensaje de distancia.",
+        sorpresa: "💌 Te mando un audio recordándote cuánto te quiero.",
+        foto: ""
+      },
+      {
+        dia: 19,
+        deco: "🍦",
+        titulo: "Postre obligatorio",
+        mensaje: "Porque no hace falta esperar al 24 para celebrar que te tengo en mi vida.",
+        sorpresa: "🎟️ Cupón válido por: Un helado o postre compartido.",
+        foto: ""
+      },
+      {
+        dia: 20,
+        deco: "🗺️",
+        titulo: "Nuestros planes futuros",
+        mensaje: "Me emociona muchísimo pensar en todos los lugares que nos faltan conocer y las metas que vamos a cumplir juntos.",
+        sorpresa: "✈️ Hagamos una lista de 3 lugares a los que queremos ir el próximo año.",
+        foto: ""
+      },
+      {
+        dia: 21,
+        deco: "🧣",
+        titulo: "Modo invierno / Abriguitos",
+        mensaje: "Nada le gana a estar bien abrigados, tomando algo rico y sintiendo tu calorcito.",
+        sorpresa: "🎟️ Vale por: Prestarte mi polera/buso favorito (o robarme el tuyo).",
+        foto: ""
+      },
+      {
+        dia: 22,
+        deco: "✉️",
+        titulo: "Carta rápida desde el corazón",
+        mensaje: "A veces las palabras se quedan cortas, pero quiero que nunca dudes de lo importante y especial que eres para mí.",
+        sorpresa: "📝 Hoy te escribo una notita a mano para que la guardes en tu billetera.",
+        foto: ""
+      },
+      {
+        dia: 23,
+        deco: "✨",
+        titulo: "La víspera de la víspera",
+        mensaje: "Falta muy poquito para Navidad y yo siento que mi regalo ya llegó desde el día en que te conocí.",
+        sorpresa: "💃 Bailemos una canción lenta en la sala como si estuviéramos en una película.",
+        foto: ""
+      },
+      {
+        dia: 24,
+        deco: "🎄",
+        titulo: "¡Feliz Nochebuena, mi amor!",
+        mensaje: "Hoy solo quiero agradecer por tu vida, por tu amor y por dejarme caminar a tu lado. Eres mi persona favorita en el mundo.",
+        sorpresa: "🥂 Brindemos hoy por nosotros y por todo lo bonito que viene.",
+        foto: ""
+      },
+      {
+        dia: 25,
+        deco: "🎁",
+        titulo: "¡Feliz Navidad! Mi mejor regalo eres tú",
+        mensaje: "Llegamos al día 25. Gracias por abrir cada ventanita de esta casita y cada rinconcito de mi corazón. Te amo muchísimo.",
+        sorpresa: "❤️ Recompensa final: ¡Tu regalo de Navidad te está esperando!",
+        foto: ""
+      }
+    ];
+
+    // =========================================================================
+    // 3. LÓGICA DE FUNCIONAMIENTO (NO NECESITAS TOCAR NADA AQUÍ ABAJO)
+    // =========================================================================
+    document.getElementById("house-header-title").textContent = CONFIG.apodoTecho;
+    document.getElementById("tag-text").innerHTML = `Para:<br><strong>${CONFIG.etiquetaPara}</strong>`;
+    document.getElementById("inside-title").textContent = CONFIG.tituloInterior;
+
+    let openedDays = JSON.parse(localStorage.getItem("adviento_abiertos")) || [];
+
+    function openHouse() {
+      document.getElementById("cover-view").style.display = "none";
+      document.getElementById("calendar-view").style.display = "flex";
+      renderWindows();
+    }
+
+    function closeHouse() {
+      document.getElementById("calendar-view").style.display = "none";
+      document.getElementById("cover-view").style.display = "flex";
+    }
+
+    function renderWindows() {
+      const grid = document.getElementById("windows-grid");
+      grid.innerHTML = "";
+
+      const hoy = new Date();
+      const mesActual = hoy.getMonth();
+      const diaActual = hoy.getDate();
+
+      DIAS_ADVIENTO.forEach((item) => {
+        const win = document.createElement("div");
+        win.className = "window-box";
+        if (openedDays.includes(item.dia)) {
+          win.classList.add("opened");
+        }
+
+        win.innerHTML = `
+          <span class="window-number">${item.dia}</span>
+          <span class="window-deco">${item.deco}</span>
+        `;
+
+        win.onclick = () => {
+          if (CONFIG.bloquearDiasFuturos) {
+            if (mesActual !== 11 || item.dia > diaActual) {
+              alert(`que impaciente vidaaa Todavía no es ${item.dia} de diciembre. Ten paciencia, amorcito 💗, te adoro💗`);
+              return;
+            }
+          }
+          openDayModal(item);
+        };
+
+        grid.appendChild(win);
+      });
+    }
+
+    function openDayModal(item) {
+      document.getElementById("modal-day").textContent = `Día ${item.dia} de Diciembre`;
+      document.getElementById("modal-title").textContent = item.titulo;
+      document.getElementById("modal-text").textContent = item.mensaje;
+      document.getElementById("modal-extra").textContent = item.sorpresa;
+
+      const imgEl = document.getElementById("modal-img");
+      if (item.foto && item.foto.trim() !== "") {
+        imgEl.src = item.foto;
+        imgEl.style.display = "block";
+      } else {
+        imgEl.style.display = "none";
+      }
+
+      const songsContainer = document.getElementById("modal-songs");
+      if (songsContainer) {
+        let lista = [];
+        if (Array.isArray(item.canciones)) {
+          lista = item.canciones;
+        } else if (item.cancion) {
+          lista = [item.cancion];
+        }
+
+        const validas = lista.filter(link => typeof link === "string" && link.trim() !== "");
+
+        if (validas.length > 0) {
+          songsContainer.innerHTML = validas
+            .map((url, i) => `
+              <a class="song-link" href="${url.trim()}" target="_blank" rel="noopener noreferrer" style="display:block; margin: 8px auto;">
+                🎵 Escuchar canción ${validas.length > 1 ? i + 1 : "del día"}
+              </a>
+            `)
+            .join("");
+          songsContainer.style.display = "flex";
+          songsContainer.style.flexDirection = "column";
+          songsContainer.style.alignItems = "center";
+        } else {
+          songsContainer.innerHTML = "";
+          songsContainer.style.display = "none";
+        }
+      }
+
+      document.getElementById("modal-overlay").classList.add("active");
+
+      if (!openedDays.includes(item.dia)) {
+        openedDays.push(item.dia);
+        localStorage.setItem("adviento_abiertos", JSON.stringify(openedDays));
+        renderWindows();
+      }
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "modal-overlay") {
+        forceCloseModal();
+      }
+    }
+
+    function forceCloseModal() {
+      document.getElementById("modal-overlay").classList.remove("active");
+    }
+  </script>
+</body>
+</html>
